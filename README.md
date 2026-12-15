@@ -77,12 +77,12 @@ gauge := otlptranslator.Metric{
 gaugeName, _ := namer.Build(gauge)
 fmt.Println(gaugeName) // memory_usage_bytes
 
-// Dimensionless gauge gets _ratio suffix
+// Dimensionless gauge does not imply a ratio suffix
 ratio := otlptranslator.Metric{
     Name: "cpu.utilization", Unit: "1", Type: otlptranslator.MetricTypeGauge,
 }
 ratioName, _ := namer.Build(ratio)
-fmt.Println(ratioName) // cpu_utilization_ratio
+fmt.Println(ratioName) // cpu_utilization
 ```
 
 ### Label Translation

@@ -273,12 +273,10 @@ func normalizeName(name, unit string, metricType MetricType, namespace string, l
 		nameTokens = append(removeItem(nameTokens, "total"), "total")
 	}
 
-	// Append _ratio for metrics with unit "1"
-	// Some OTel receivers improperly use unit "1" for counters of objects
-	// See https://github.com/open-telemetry/opentelemetry-collector-contrib/issues?q=is%3Aissue+some+metric+units+don%27t+follow+otel+semantic+conventions
-	// Until these issues have been fixed, we're appending `_ratio` for gauges ONLY
-	// Theoretically, counters could be ratios as well, but it's absurd (for mathematical reasons)
-	if unit == "1" && metricType == MetricTypeGauge {
+	// Preserve the pre-spec-correction _ratio suffix only for callers that
+	// explicitly request legacy unit mappings. Unit "1" is dimensionless and
+	// does not imply a ratio.
+	if legacyUnitMapping && unit == "1" && metricType == MetricTypeGauge {
 		nameTokens = append(removeItem(nameTokens, "ratio"), "ratio")
 	}
 
@@ -349,12 +347,10 @@ func (mn *MetricNamer) buildMetricName(inputName, unit string, metricType Metric
 	}
 
 	if mn.WithMetricSuffixes {
-		// Append _ratio for metrics with unit "1"
-		// Some OTel receivers improperly use unit "1" for counters of objects
-		// See https://github.com/open-telemetry/opentelemetry-collector-contrib/issues?q=is%3Aissue+some+metric+units+don%27t+follow+otel+semantic+conventions
-		// Until these issues have been fixed, we're appending `_ratio` for gauges ONLY
-		// Theoretically, counters could be ratios as well, but it's absurd (for mathematical reasons)
-		if unit == "1" && metricType == MetricTypeGauge {
+		// Preserve the pre-spec-correction _ratio suffix only for callers that
+		// explicitly request legacy unit mappings. Unit "1" is dimensionless and
+		// does not imply a ratio.
+		if mn.LegacyUnitMapping && unit == "1" && metricType == MetricTypeGauge {
 			name = trimSuffixAndDelimiter(name, "ratio")
 			defer func() {
 				name += "_ratio"
